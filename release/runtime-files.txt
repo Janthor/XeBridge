@@ -1,0 +1,107 @@
+# Files of the runtime, relative to files/ in the Proton-CachyOS archive (make-runtime.sh). A folder takes all it holds.
+# PE files of lib/wine get a link in the prefix's system32. trace-runtime.py tells what a game really opens.
+
+bin/wineserver
+
+# loaders and unix libraries
+lib/wine/x86_64-unix/wine
+# 64-bit too: Wine starts its child processes from here (the folder name notwithstanding)
+lib/wine/i386-unix/wine64
+lib/wine/i386-unix/wine64-preloader
+lib/wine/x86_64-unix/ntdll.so
+lib/wine/x86_64-unix/win32u.so
+lib/wine/x86_64-unix/winevulkan.so
+lib/wine/x86_64-unix/winex11.so
+lib/wine/x86_64-unix/winewayland.so
+lib/wine/x86_64-unix/mountmgr.so
+lib/wine/x86_64-unix/winebus.so
+lib/wine/x86_64-unix/wineusb.so
+lib/wine/x86_64-unix/ws2_32.so
+lib/wine/x86_64-unix/nsiproxy.so
+lib/wine/x86_64-unix/dnsapi.so
+lib/wine/x86_64-unix/winebth.so
+
+# processes and drivers Wine starts on its own
+lib/wine/x86_64-windows/conhost.exe
+lib/wine/x86_64-windows/explorer.exe
+lib/wine/x86_64-windows/plugplay.exe
+lib/wine/x86_64-windows/rpcss.exe
+lib/wine/x86_64-windows/services.exe
+lib/wine/x86_64-windows/svchost.exe
+lib/wine/x86_64-windows/wineboot.exe
+lib/wine/x86_64-windows/winedevice.exe
+lib/wine/x86_64-windows/mountmgr.sys
+lib/wine/x86_64-windows/nsiproxy.sys
+lib/wine/x86_64-windows/winebus.sys
+lib/wine/x86_64-windows/winehid.sys
+lib/wine/x86_64-windows/wineusb.sys
+lib/wine/x86_64-windows/winexinput.sys
+lib/wine/x86_64-windows/hidclass.sys
+lib/wine/x86_64-windows/hidparse.sys
+lib/wine/x86_64-windows/ntoskrnl.exe
+lib/wine/x86_64-windows/winex11.drv
+lib/wine/x86_64-windows/winewayland.drv
+lib/wine/x86_64-windows/ndis.sys
+lib/wine/x86_64-windows/netio.sys
+lib/wine/x86_64-windows/winebth.sys
+
+# DLLs
+lib/wine/x86_64-windows/advapi32.dll
+lib/wine/x86_64-windows/apisetschema.dll
+lib/wine/x86_64-windows/cryptbase.dll
+lib/wine/x86_64-windows/cfgmgr32.dll
+lib/wine/x86_64-windows/combase.dll
+lib/wine/x86_64-windows/coml2.dll
+lib/wine/x86_64-windows/gdi32.dll
+lib/wine/x86_64-windows/kernel32.dll
+lib/wine/x86_64-windows/kernelbase.dll
+lib/wine/x86_64-windows/msvcp140.dll
+lib/wine/x86_64-windows/msvcrt.dll
+lib/wine/x86_64-windows/ntdll.dll
+lib/wine/x86_64-windows/ole32.dll
+lib/wine/x86_64-windows/rpcrt4.dll
+lib/wine/x86_64-windows/sechost.dll
+lib/wine/x86_64-windows/setupapi.dll
+lib/wine/x86_64-windows/shcore.dll
+lib/wine/x86_64-windows/shlwapi.dll
+lib/wine/x86_64-windows/ucrtbase.dll
+lib/wine/x86_64-windows/user32.dll
+lib/wine/x86_64-windows/userenv.dll
+lib/wine/x86_64-windows/vcruntime140.dll
+lib/wine/x86_64-windows/vcruntime140_1.dll
+lib/wine/x86_64-windows/version.dll
+lib/wine/x86_64-windows/win32u.dll
+lib/wine/x86_64-windows/winevulkan.dll
+lib/wine/x86_64-windows/ws2_32.dll
+lib/wine/x86_64-windows/dnsapi.dll
+lib/wine/x86_64-windows/iphlpapi.dll
+lib/wine/x86_64-windows/nsi.dll
+lib/wine/x86_64-windows/shell32.dll
+lib/wine/x86_64-windows/wevtsvc.dll
+
+# loaded as the processes go (wineboot, win32u, libxess' C++ runtime), not named in any import table
+lib/wine/x86_64-windows/comctl32.dll
+lib/wine/x86_64-windows/concrt140.dll
+lib/wine/x86_64-windows/imm32.dll
+lib/wine/x86_64-windows/lsass.exe
+lib/wine/x86_64-windows/mpr.dll
+lib/wine/x86_64-windows/msctf.dll
+lib/wine/x86_64-windows/psapi.dll
+lib/wine/x86_64-windows/tzres.dll
+lib/wine/x86_64-windows/uxtheme.dll
+lib/wine/x86_64-windows/wininet.dll
+
+# Intel's stand-in display driver, in the prefix's DriverStore
+lib/wine/x86_64-windows/igd10iumd64.dll
+
+# D3D12 (vkd3d-proton) and DXGI (DXVK); the Wine builtins of the same names are left out
+lib/wine/vkd3d-proton/x86_64-windows/d3d12.dll
+lib/wine/vkd3d-proton/x86_64-windows/d3d12core.dll
+lib/wine/dxvk/x86_64-windows/dxgi.dll
+
+# Wine looks for it on every start, even with the prefix update turned off
+share/wine/wine.inf
+
+# data Wine reads; all code pages, since the one used follows the user's locale
+share/wine/nls
+share/wine/fonts

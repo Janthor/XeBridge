@@ -1,0 +1,55 @@
+name: build
+on:
+  push:
+    branches: [main, release-build]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # an old distribution, so that the binaries run on more of them: Debian 12, glibc 2.36
+    container: debian:12.15-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+    timeout-minutes: 15
+    steps:
+      # git before the checkout: without it the action takes a tarball, which honors export-ignore
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl xz-utils unzip gcc libc6-dev binutils
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./build.sh layer native pe
+      - run: >
+          sh .github/glibc-check.sh 2.36
+          src/layer/libVkLayer_xessb.so src/native/libxess.so src/unix/xessb_unix.so
+      # our binaries, the Wine runtime and xess-xmx: no Intel header or DLL
+      - run: VERSION=$(echo "$GITHUB_SHA" | cut -c1-7) bash release/make-package.sh dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xebridge-${{ github.sha }}
+          path: dist/*.tar.xz
+          compression-level: 0 # it is one already
+          if-no-files-found: error
+          retention-days: 3
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    # newer than the build one: test_sdl.c needs the SDL3 headers, and the tests take gcc to default to C23, as gcc 15 does
+    container: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    timeout-minutes: 15
+    steps:
+      - run: >
+          apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl gcc g++ libc6-dev
+          python3 python3-numpy ffmpeg glslang-tools libsdl3-dev libvulkan-dev
+          xz-utils libdrm2 libudev1 libexpat1 libzstd1 libwayland-client0 libx11-xcb1 libxcb1 libxcb-dri3-0
+          libxcb-present0 libxcb-xfixes0 libxcb-sync1 libxcb-randr0 libxcb-shm0 libxshmfence1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: xebridge-${{ github.sha }}
+          path: dist
+      - run: XESSB_PACKAGE=$(echo "$PWD"/dist/*.tar.xz) sh .github/test.sh
+        env:
+          # names tests/test_public.py must not find in what gets published, one per line; optional
+          XESSB_PRIVATE_TERMS: ${{ secrets.XESSB_PRIVATE_TERMS }}

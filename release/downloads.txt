@@ -1,0 +1,14 @@
+# What install.sh downloads: name, SHA-256, address. For a DLL, the hash of the file and its path in the zip above it.
+# Intel Graphics Compiler 2.10.10 and ocloc (MIT), the pair tools/get-igc.sh of xess-xmx takes
+igc ec3b8e6bb3d6371d3b9963c32ddb1d5315e6b0c3f4ae1d91a7515b5a8907ffe6 https://github.com/intel/intel-graphics-compiler/releases/download/v2.10.10/intel-igc-core-2_2.10.10+18926_amd64.deb
+ocloc c772db8891539890237d50c357af1480b22cbd859c0b8afb5355f605a818d758 https://github.com/intel/compute-runtime/releases/download/25.18.33578.6/intel-ocloc_25.18.33578.6-0_amd64.deb
+# xess-xmx 20261213 (MIT), the zip release/deps.sh takes: its two DLLs that are not in the package
+xmx ffbc73c67ea4ff13efe4d316434d1936f70012c016bfe34a9cf21979540131e1 https://github.com/HHHHanasak1/xess-xmx-linux/releases/download/20261213/xess-xmx-linux-20261213.zip
+igdext64.dll 76f0bf711b093507e7aca424e7763cdc8db210773ef46bf2838f831630976ca2 xess-xmx-linux-20261213/igdext64.dll
+ControlLib.dll 3add3653417fa8c24d3440c1ca078e5f2dca72f01252f30bc1764658b19a82e2 xess-xmx-linux-20261213/ControlLib.dll
+# XeSS SDK 3.0.2, under Intel's license: asked for before "sdk" is downloaded
+license 784be42c39a4a4d03cf85d88e15e59d75828fca773ce45b8dbfffbd7eaf208df https://raw.githubusercontent.com/intel/xess/v3.0.2/LICENSE.txt
+sdk 88b8a373f30e33f3558a77a93e634f11b8132fc3047ea1a8edeead32b8471990 https://github.com/intel/xess/releases/download/v3.0.2/XeSS_SDK_3.0.2.zip
+libxess.dll 251659dd84a3e84de67c886a4186e01f3eca49b00641906fe38bb6b807e5d5b7 bin/libxess.dll
+libxess_fg.dll ec5e0c65e075570c6ede72618bb666d0be0c2e10b2ea9762c0fe8cb8e375ab27 bin/libxess_fg.dll
+libxell.dll d2030dcd694fda8f2ec7e044b13e6db8f0b56d4ba9113a5efad334e3f3ded8c7 bin/libxell.dll

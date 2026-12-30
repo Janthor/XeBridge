@@ -1,0 +1,17 @@
+{
+  "file_format_version": "1.2.0",
+  "layer": {
+    "name": "VK_LAYER_XESSB",
+    "type": "GLOBAL",
+    "library_path": "./libVkLayer_xessb.so",
+    "api_version": "1.3.0",
+    "implementation_version": "1",
+    "description": "FSR 2/3 to Intel XeSS (xessb)",
+    "functions": {
+      "vkGetInstanceProcAddr": "xessb_GetInstanceProcAddr",
+      "vkGetDeviceProcAddr": "xessb_GetDeviceProcAddr",
+      "vkNegotiateLoaderLayerInterfaceVersion": "xessb_NegotiateLoaderLayerInterfaceVersion"
+    },
+    "enable_environment": { "XESSB": "1" }
+  }
+}

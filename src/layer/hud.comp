@@ -1,0 +1,100 @@
+#version 450
+// The HUD-less color XeFG is given: the final image where T(scene) is close to it, T(scene) where it is not (the game's
+// interface). T is learned by hudmatch.c; the pass is recorded by hudpass.c. 8 bits per channel are read as the bytes
+// in memory; a float scene, by its value
+#extension GL_EXT_samplerless_texture_functions : require
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 0) uniform texture2D scene;
+layout(set = 0, binding = 1) uniform texture2D final_image;
+layout(set = 0, binding = 2) writeonly buffer O { uint px[]; } o;
+layout(set = 0, binding = 3) buffer S {
+    uint lut[2048]; // byte c: T's value for channel c; bit 24 + c: that level was seen
+    // of pixels marked: hudpass.c decides the safety net from it, frames later. After the table, in a cache line of its
+    // own: every workgroup adds to it
+    uint count;
+} s;
+layout(push_constant) uniform P { ivec2 size; ivec2 off; uint perm, whole, flt; } p; // whole: the final image as it is, counted all the same
+shared uint marked;
+
+// a float scene's level: the exponent and 6 bits of mantissa of an unsigned small float (hudmatch.h's hm_level)
+uint code(float v) {
+    if (!(v > 0.0))
+        return 0u;
+    if (v < 1.0 / 16384.0)
+        return uint(v * 1048576.0);
+    return min((floatBitsToUint(v) >> 17) - (112u << 6), 2047u);
+}
+// the curve's entries for the scene's pixel at a, in the final image's channel order
+uvec3 lookup(ivec2 a) {
+    vec4 c = texelFetch(scene, a, 0);
+    uvec3 h;
+    if (p.flt == 0u)
+        h = uvec3(c.rgb * 255.0 + 0.5);
+    else
+        h = uvec3(code(c.r), code(c.g), code(c.b) & ~1u); // (blue: one bit less, as B10G11R11 has it)
+    return uvec3(s.lut[h[p.perm & 3u]], s.lut[h[(p.perm >> 2) & 3u]], s.lut[h[(p.perm >> 4) & 3u]]);
+}
+// T(scene) at a as one word: a byte per channel, then a bit per channel seen
+uint mapped(ivec2 a) {
+    uvec3 e = lookup(a);
+    return (e.r & 0x010000ffu) | (e.g & 0x0200ff00u) | (e.b & 0x04ff0000u);
+}
+// a float scene's workgroup and the ring around it, mapped once: the contrast reads it from here, so its cost does not
+// grow with the share of pixels off T
+shared uint ring[100];
+// the largest range, over channels, of T(scene) in the 3x3 around the invocation's pixel; only levels already seen
+int contrast(ivec2 l) {
+    ivec3 lo = ivec3(255), hi = ivec3(0);
+    for (int y = 0; y < 3; y++)
+        for (int x = 0; x < 3; x++) {
+            uint e = ring[(l.y + y) * 10 + l.x + x];
+            for (int c = 0; c < 3; c++)
+                if (((e >> (24 + c)) & 1u) != 0u) {
+                    int v = int((e >> (8 * c)) & 255u);
+                    lo[c] = min(lo[c], v);
+                    hi[c] = max(hi[c], v);
+                }
+        }
+    ivec3 r = max(hi - lo, ivec3(0));
+    return max(r.r, max(r.g, r.b));
+}
+
+void main() {
+    if (gl_LocalInvocationIndex == 0u)
+        marked = 0u;
+    ivec2 q = ivec2(gl_GlobalInvocationID.xy);
+    if (p.flt != 0u) {
+        ivec2 base = q - ivec2(gl_LocalInvocationID.xy) - p.off - 1;
+        for (uint i = gl_LocalInvocationIndex; i < 100u; i += 64u)
+            ring[i] = mapped(clamp(base + ivec2(i % 10u, i / 10u), ivec2(0), p.size - 1));
+    }
+    memoryBarrierShared();
+    barrier();
+    if (all(lessThan(q, p.size))) {
+        uvec4 f = uvec4(texelFetch(final_image, q, 0) * 255.0 + 0.5);
+        uint v = f.r | f.g << 8 | f.b << 16 | f.a << 24;
+        ivec2 a = q - p.off;
+        if (all(greaterThanEqual(a, ivec2(0))) && all(lessThan(a, p.size))) {
+            ivec2 l = ivec2(gl_LocalInvocationID.xy);
+            uint t = p.flt != 0u ? ring[(l.y + 1) * 10 + l.x + 1] : mapped(a);
+            int worst = 0;
+            for (int c = 0; c < 3; c++)
+                worst = max(worst, abs(int((t >> (8 * c)) & 255u) - int(f[c])));
+            bool differs = (t >> 24) == 7u && worst > 3;
+            // the game's own sharpening after a float scene's upscaler: a part of the contrast around the pixel
+            // (hm_sharpened; 16 is HM_SHARP)
+            if (differs && p.flt != 0u)
+                differs = worst * 16 > 3 * 16 + contrast(l);
+            if (differs) {
+                if (p.whole == 0u)
+                    v = (t & 0xffffffu) | f.a << 24;
+                atomicAdd(marked, 1u);
+            }
+        }
+        o.px[q.y * p.size.x + q.x] = v;
+    }
+    memoryBarrierShared();
+    barrier();
+    if (gl_LocalInvocationIndex == 0u && marked != 0u)
+        atomicAdd(s.count, marked);
+}

@@ -1,0 +1,31 @@
+# What `git archive` leaves out: the public repository is made from it (tests/test_public.py checks the result).
+# Team documentation (the screenshots of docs/images/ stay, the README shows them)
+/docs/** export-ignore
+/docs -export-ignore
+/docs/images -export-ignore
+/docs/images/** -export-ignore
+/.claude export-ignore
+/CLAUDE.md export-ignore
+/.worktreeinclude export-ignore
+# scripts that run games on the development machine
+/lantern_* export-ignore
+/longshot_* export-ignore
+/run_* export-ignore
+# tests and tools that open games or need that machine, and their notes
+/tests/README.md export-ignore
+/tests/integrar.sh export-ignore
+/tests/bench.py export-ignore
+/tests/countdown.py export-ignore
+/tests/pad.py export-ignore
+/tests/intel_dlls.py export-ignore
+/tests/vsync_recreate.py export-ignore
+/tests/test_play.py export-ignore
+/tests/test_hook.py export-ignore
+/tests/latency/run.py export-ignore
+/tests/latency/ab.py export-ignore
+/tests/latency/ab_known.txt export-ignore
+/tests/latency/check.py export-ignore
+/tests/latency/lag.py export-ignore
+/tests/latency/lag_table*.txt export-ignore
+/tests/latency/battery.py export-ignore
+/tests/latency/shrink.py export-ignore

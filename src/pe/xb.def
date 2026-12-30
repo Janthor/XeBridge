@@ -1,0 +1,9 @@
+LIBRARY xessb_unix.dll
+EXPORTS
+    xb_call
+    xb_wait
+    xb_complete
+    xb_log
+    xb_handle_to_fd
+    xb_kmt_fd
+    xb_file_backed

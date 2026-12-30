@@ -1,0 +1,6 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+# common.h has to come first (_GNU_SOURCE), and log lines stay greppable
+SortIncludes: Never
+BreakStringLiterals: false

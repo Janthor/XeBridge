@@ -1,0 +1,60 @@
+#!/bin/bash
+# Steam launch options:  xebridge %command%
+# Sets the bridge's environment for this game only, and starts it through xmx-stock.sh of the xess-xmx package in xmx/
+# (driver, XMX layer and compiler). An xess-xmx installed in the session must not reach the game: that would be two
+# XMX layers, two Intel drivers and files read from its folder.
+PKG=$(dirname -- "$(readlink -f -- "$0")")
+XMX=$PKG/xmx
+[ $# -gt 0 ] || { echo "usage: xebridge COMMAND [ARGS...]   (Steam launch options: xebridge %command%)" >&2; exit 2; }
+
+# the Vulkan layers: ours, before whatever the session adds except another copy of them. xmx-stock.sh puts the XMX
+# layer in front
+IFS=: read -r -a have <<< "${VK_ADD_LAYER_PATH:-}"
+layers=$PKG/layer
+for d in "${have[@]}"; do
+  [ -z "$d" ] || [ -f "$d/VkLayer_xess_xmx.json" ] || [ -f "$d/VkLayer_xessb.json" ] || layers+=":$d"
+done
+export VK_ADD_LAYER_PATH=$layers
+export VK_LOADER_LAYERS_ENABLE="${VK_LOADER_LAYERS_ENABLE:+$VK_LOADER_LAYERS_ENABLE,}VK_LAYER_XESSB"
+
+# the drivers: the package's Mesa in place of every other 64-bit Intel one; other GPUs' and the 32-bit Intel one stay
+if [ -n "${XMX_ICD_DIRS:-}" ]; then # (xmx-stock.sh's variable, for tests)
+  IFS=: read -r -a dirs <<< "$XMX_ICD_DIRS"
+else
+  IFS=: read -r -a dirs <<< "${XDG_CONFIG_HOME:-$HOME/.config}:${XDG_CONFIG_DIRS:-/etc/xdg}:/etc:${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+  dirs=("${dirs[@]/%//vulkan/icd.d}")
+fi
+session=${VK_DRIVER_FILES:-${VK_ICD_FILENAMES:-}}
+if [ -n "$session" ]; then IFS=: read -r -a have <<< "$session"; else have=("${dirs[@]}"); fi
+ours=$XMX/intel_icd.x86_64.json
+drivers=$ours
+for e in "${have[@]}"; do
+  if [ -d "$e" ]; then files=("$e"/*.json); else files=("$e"); fi
+  for j in "${files[@]}"; do
+    case ${j##*/} in intel_icd*) continue ;; esac
+    [ -f "$j" ] && [ ! -f "${j%/*}/../xmx-stock.sh" ] && drivers+=":$j"
+  done
+done
+stock=$ours
+for d in "${dirs[@]}"; do
+  for j in "$d/intel_icd.i686.json" "$d/intel_icd.i386.json"; do
+    [ -f "$j" ] && [ "$stock" = "$ours" ] && stock+=":$j"
+  done
+done
+export VK_DRIVER_FILES=$drivers XMX_STOCK_ICD=$stock
+
+# what points elsewhere in a session or a developer's shell
+unset VK_ICD_FILENAMES VK_ADD_DRIVER_FILES VK_LAYER_PATH MESA ANV_CM_HELPER ANV_CM_KERNEL_DIR ANV_CM_SPV_DIR \
+      XESSB_WINE_DIR XESSB_RT_DIR XESSB_PREFIX XESSB_LIB XESSB_EXE
+
+export XESSB=1 XESSB_HOME=$PKG
+export WINEPREFIX=$PKG/pfx # the XMX layer reads it before the bridge starts Wine
+export XMX_LAYER_HELPER=$XMX/tools/cm-compile.sh XMX_IGC_DIR=$XMX/igc
+export XMX_LAYER_FSR=${XMX_LAYER_FSR:-app} # as everything was measured
+# vkd3d-proton else writes its shader cache into the game's folder
+export VKD3D_SHADER_CACHE_PATH=${VKD3D_SHADER_CACHE_PATH:-$PKG/cache}
+# DLSS is stood in for under the name of NVIDIA's library
+case ${XESSB_SPOOF:-} in
+  nvidia|ngx) export LD_LIBRARY_PATH="$PKG/ngx${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+esac
+exec "$XMX/xmx-stock.sh" "$@"

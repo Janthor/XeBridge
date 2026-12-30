@@ -1,0 +1,16 @@
+{
+  "file_format_version": "1.2.0",
+  "layer": {
+    "name": "VK_LAYER_XESSB_latprobe",
+    "type": "GLOBAL",
+    "library_path": "./libVkLayer_latprobe.so",
+    "api_version": "1.3.0",
+    "implementation_version": "1",
+    "description": "Records when every present was called and when the image reached the screen",
+    "functions": {
+      "vkGetInstanceProcAddr": "latprobe_GetInstanceProcAddr",
+      "vkGetDeviceProcAddr": "latprobe_GetDeviceProcAddr",
+      "vkNegotiateLoaderLayerInterfaceVersion": "latprobe_NegotiateLoaderLayerInterfaceVersion"
+    }
+  }
+}
