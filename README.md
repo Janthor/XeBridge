@@ -94,22 +94,22 @@ On 26 December 2026 the release package was tested with all three games at 3x, a
 
 | Game | Upscalers tried | Notes |
 |---|---|---|
-| The Lantern | FSR 3, FSR 4, DLSS | 1280x720 to 1920x1080, in a 2560x1440 window, HDR |
+| Lantern Engine | FSR 3, FSR 4, DLSS | 1280x720 to 1920x1080, in a 2560x1440 window, HDR |
 | Longshot | FSR 3.1 | 1743x981 to 2560x1440; has its own 60 fps cap |
 | Castlevania: Curse of Darkness | FSR 3 | 2560x1440, used as anti-aliasing; has its own 60 fps cap |
 
-Measured on 23 December 2026, Arc B580, 165 Hz monitor, no FPS Lock, Frame Pacing on Balanced, V-Sync on Game (The Lantern and Longshot ask for Mailbox). "Game" is what the game renders; "shown" is what was sent to the screen. One short run each.
+Measured on 23 December 2026, Arc B580, 165 Hz monitor, no FPS Lock, Frame Pacing on Balanced, V-Sync on Game (Lantern Engine and Longshot ask for Mailbox). "Game" is what the game renders; "shown" is what was sent to the screen. One short run each.
 
 | Game | Frame generation | Game fps | Shown fps |
 |---|---|---|---|
-| The Lantern, FSR 3 to XeSS | 1x | 93.2 | 93.2 |
+| Lantern Engine, FSR 3 to XeSS | 1x | 93.2 | 93.2 |
 | | 2x | 77.6 | 155.2 |
 | | 3x | 69.9 | 209.6 |
 | | 4x | 64.1 | 256.5 |
 | Longshot | 3x | 59.7 | 179.1 |
 | Castlevania | 3x | 60.0 | 180.0 |
 
-Frame generation costs GPU time: in The Lantern the game's own rate drops as the multiplier goes up. Rates above 165 are not all displayed.
+Frame generation costs GPU time: in Lantern Engine the game's own rate drops as the multiplier goes up. Rates above refresh rate are not all displayed.
 
 ## Menu options
 
@@ -204,9 +204,8 @@ The build downloads what else it needs (llvm-mingw, Intel's SDK headers, xess-xm
 **Things you may notice**
 
 - FSR 2 support has only been tested outside a game.
-- The menu needs a game that takes input through SDL2 or SDL3 in its own process (the shared library, or built into the game with its functions exported). Windows narrower than 964 pixels get no menu or HUD.
+- The menu navigation with a controller needs a game that takes input through SDL2 or SDL3 in its own process (the shared library, or built into the game with its functions exported). Windows narrower than 964 pixels get no menu or HUD.
 - A game that reads the controller some other way, such as through another process or from SDL's raw joystick events, keeps receiving it while the menu is open; through another process there is no gamepad menu either. A game that asks SDL for the keyboard array only once, at startup, still sees the keys.
-- Real mouse clicks on the menu have not been tested in a game.
 - With frame generation on, game menus and loading screens are shown without the HUD. A stall in the game can also hide it for a few frames.
 - Changing the window size or render resolution pauses frame generation; it came back by itself within a second in tests.
 - Occasional long frames were seen in testing. Their cause is not settled.
